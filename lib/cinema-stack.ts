@@ -1,5 +1,4 @@
 import path from "node:path";
-import { GoFunction } from "@aws-cdk/aws-lambda-go-alpha";
 import {
 	aws_cloudfront,
 	aws_cloudfront_origins,
@@ -30,8 +29,8 @@ export class CinemaStack extends Stack {
 
 		new Scrapper(this, "Plaza", {
 			icsBucket,
-			calendarGeneratorLambda: new GoFunction(this, "PlazaFunction", {
-				entry: path.join(__dirname, "..", "src", "lambda", "plaza"),
+			calendarGeneratorLambda: new NodejsFunction(this, "PlazaFunction", {
+				entry: path.join(__dirname, "..", "src", "lambda", "plaza", "index.ts"),
 				timeout: Duration.minutes(1),
 			}),
 			updateSchedule: aws_events.Schedule.cron({
