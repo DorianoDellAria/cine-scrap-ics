@@ -3,7 +3,7 @@ import * as ics from "ics";
 import type { ImagixPerformance } from "./imagix";
 
 export async function createIcsFromEvents(movies: ImagixPerformance[]) {
-	const { value: events } = ics.createEvents(
+	const { error, value: events } = ics.createEvents(
 		movies.map((performance) => {
 			return {
 				title: `${performance.title} - ${performance.version}`,
@@ -21,6 +21,10 @@ export async function createIcsFromEvents(movies: ImagixPerformance[]) {
 			};
 		}),
 	);
+
+	if (error || !events) {
+		throw error ?? new Error("Failed to generate the ics file");
+	}
 
 	const s3Client = new S3Client({});
 	await s3Client.send(

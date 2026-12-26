@@ -1,13 +1,13 @@
 import path from "node:path";
 import { GoFunction } from "@aws-cdk/aws-lambda-go-alpha";
 import {
-	Duration,
-	Stack,
-	type StackProps,
 	aws_cloudfront,
 	aws_cloudfront_origins,
 	aws_events,
 	aws_s3,
+	Duration,
+	Stack,
+	type StackProps,
 } from "aws-cdk-lib";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 import type { Construct } from "constructs";
