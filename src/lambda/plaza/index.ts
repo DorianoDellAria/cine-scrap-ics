@@ -1,7 +1,6 @@
-import { generateCalendar, uploadCalendar } from "./ical";
+import { uploadCalendar } from "../utils/ical";
 import { getPlazaEvents } from "./plaza";
 
 export const handler = async () => {
-	const performances = await getPlazaEvents();
-	await uploadCalendar(generateCalendar(performances));
+	await uploadCalendar("plaza.ics", await getPlazaEvents());
 };

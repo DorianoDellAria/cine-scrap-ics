@@ -29,10 +29,7 @@ export class CinemaStack extends Stack {
 
 		new Scrapper(this, "Plaza", {
 			icsBucket,
-			calendarGeneratorLambda: new NodejsFunction(this, "PlazaFunction", {
-				entry: path.join(__dirname, "..", "src", "lambda", "plaza", "index.ts"),
-				timeout: Duration.minutes(1),
-			}),
+			calendarGeneratorLambda: this.createLambda("PlazaFunction", "plaza"),
 			updateSchedule: aws_events.Schedule.cron({
 				hour: "6",
 				minute: "0",
@@ -41,23 +38,35 @@ export class CinemaStack extends Stack {
 
 		new Scrapper(this, "ImagixMons", {
 			icsBucket,
-			calendarGeneratorLambda: new NodejsFunction(this, "ImagixMonsFunction", {
-				entry: path.join(
-					__dirname,
-					"..",
-					"src",
-					"lambda",
-					"imagix",
-					"index.ts",
-				),
-				environment: { TZ: "Europe/Brussels" },
-				timeout: Duration.minutes(1),
-			}),
+			calendarGeneratorLambda: this.createLambda(
+				"ImagixMonsFunction",
+				"imagix",
+			),
 			updateSchedule: aws_events.Schedule.cron({
 				hour: "22",
 				minute: "0",
 				weekDay: "3",
 			}),
+		});
+
+		new Scrapper(this, "PatheCharleroi", {
+			icsBucket,
+			calendarGeneratorLambda: this.createLambda(
+				"PatheCharleroiFunction",
+				"pathe",
+			),
+			updateSchedule: aws_events.Schedule.cron({
+				hour: "6",
+				minute: "0",
+			}),
+		});
+	}
+
+	private createLambda(id: string, folder: string) {
+		return new NodejsFunction(this, id, {
+			entry: path.join(__dirname, "..", "src", "lambda", folder, "index.ts"),
+			environment: { TZ: "Europe/Brussels" },
+			timeout: Duration.minutes(1),
 		});
 	}
 }

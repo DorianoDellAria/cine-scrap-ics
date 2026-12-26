@@ -1,4 +1,5 @@
 import axios from "axios";
+import type { Performance } from "../utils/ical";
 
 interface PerformanceData {
 	id: number;
@@ -98,22 +99,12 @@ interface ImagixEventsResponse {
 	performances: PerformanceData[];
 	movies: MovieData;
 }
-export interface ImagixPerformance {
-	id: number;
-	ticket_url: string;
-	title: string;
-	synopsis: string;
-	date: Date;
-	duration: number;
-	location: string;
-	version: string;
-}
 
 enum CENTERS {
 	Mons = "Imagix Mons, Bd André Delvaux 1, 7000 Mons, Belgique",
 }
 
-export async function getImagixEvents(): Promise<ImagixPerformance[]> {
+export async function getImagixEvents(): Promise<Performance[]> {
 	const hostname = "tickets.imagix.be";
 	const eventsPath = "/api/movie/this_week";
 
@@ -133,15 +124,17 @@ export async function getImagixEvents(): Promise<ImagixPerformance[]> {
 			}) as keyof MovieData;
 			const movie = movies[movieKey];
 
+			const ticketUrl = `https://${hostname}/movie/${movie.id}/title`;
+			const start = new Date(`${performance.date}T${performance.time}:00`);
+
 			return {
-				id: performance.id,
-				ticket_url: `https://${hostname}/movie/${movie.id}/title`,
-				title: performance.title,
-				synopsis: movie.synopsis_fr,
-				date: new Date(`${performance.date}T${performance.time}:00`),
-				duration: movie.duration + 30,
+				uid: `${performance.id}@imagix.be`,
+				title: `${performance.title} - ${performance.language}`,
+				description: `${ticketUrl}\n${movie.synopsis_fr}`,
+				start,
+				end: new Date(start.getTime() + (movie.duration + 30) * 60_000),
 				location: CENTERS[centerKey],
-				version: performance.language,
+				url: ticketUrl,
 			};
 		});
 }

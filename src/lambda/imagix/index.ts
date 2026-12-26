@@ -1,7 +1,6 @@
-import { createIcsFromEvents } from "./ical";
+import { uploadCalendar } from "../utils/ical";
 import { getImagixEvents } from "./imagix";
 
 export const handler = async () => {
-	const movies = await getImagixEvents();
-	await createIcsFromEvents(movies);
+	await uploadCalendar("imagix-mons.ics", await getImagixEvents());
 };
